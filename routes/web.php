@@ -21,6 +21,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::match(['put', 'patch'], 'task-templates/{taskTemplate}', [TaskTemplateController::class, 'update'])
         ->middleware('can:update,taskTemplate')
         ->name('task-templates.update');
+    Route::delete('task-templates/{taskTemplate}', [TaskTemplateController::class, 'destroy'])
+        ->middleware('can:delete,taskTemplate')
+        ->name('task-templates.destroy');
 });
 
 require __DIR__.'/settings.php';

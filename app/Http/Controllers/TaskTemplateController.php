@@ -67,4 +67,13 @@ class TaskTemplateController extends Controller
 
         return to_route('task-templates.index');
     }
+
+    public function destroy(TaskTemplate $taskTemplate): RedirectResponse
+    {
+        $taskTemplate->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Task template deleted.')]);
+
+        return to_route('task-templates.index');
+    }
 }

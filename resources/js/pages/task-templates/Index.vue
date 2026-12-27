@@ -1,9 +1,20 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import { ListTodo, Pencil, Plus } from '@lucide/vue';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { ListTodo, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { ref } from 'vue';
+import { toast } from 'vue-sonner';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
-import { create, edit, index } from '@/routes/task-templates';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { create, destroy, edit, index } from '@/routes/task-templates';
 import type { TaskTemplate } from '@/types';
 
 defineOptions({
@@ -17,10 +28,70 @@ defineOptions({
     },
 });
 
-defineProps<{
+const props = defineProps<{
     // The user's task templates, in alphabetical order.
     taskTemplates: TaskTemplate[];
 }>();
+
+// The template the delete dialog names. It is kept when the dialog closes, so
+// the name stays there while the dialog fades out.
+const templateToDelete = ref<TaskTemplate | null>(null);
+const deleteDialogOpen = ref(false);
+const deleteForm = useForm({});
+
+function askToDelete(taskTemplate: TaskTemplate, event: MouseEvent): void {
+    // Closing the dialog returns focus to whatever had it before, and Safari
+    // doesn't focus a button when it is clicked.
+    (event.currentTarget as HTMLElement).focus();
+
+    templateToDelete.value = taskTemplate;
+    deleteDialogOpen.value = true;
+}
+
+// Once deleting has started it is too late to cancel, so the dialog stays open
+// until it is done.
+function setDeleteDialogOpen(open: boolean): void {
+    if (!deleteForm.processing) {
+        deleteDialogOpen.value = open;
+    }
+}
+
+function deleteTemplate(): void {
+    if (!templateToDelete.value) {
+        return;
+    }
+
+    deleteForm.submit(destroy(templateToDelete.value.id), {
+        preserveScroll: true,
+        onSuccess: () => {
+            deleteDialogOpen.value = false;
+        },
+        // Most likely it was already deleted in another tab, so show the list
+        // as it is now instead of an error page.
+        onHttpException: () => {
+            deleteDialogOpen.value = false;
+            toast.error(
+                "That template couldn't be deleted. It may already be gone.",
+            );
+            router.reload();
+
+            return false;
+        },
+    });
+}
+
+// A deleted template takes its delete button with it, so focus goes to the new
+// template button instead of being lost.
+function moveFocusAfterDeleting(event: Event): void {
+    const kept = props.taskTemplates.some(
+        ({ id }) => id === templateToDelete.value?.id,
+    );
+
+    if (!kept) {
+        event.preventDefault();
+        document.getElementById('new-task-template-link')?.focus();
+    }
+}
 </script>
 
 <template>
@@ -35,7 +106,11 @@ defineProps<{
                 description="Tasks you do often, saved so you only write them out once"
             />
             <Button as-child>
-                <Link :href="create()" data-test="new-task-template-link">
+                <Link
+                    id="new-task-template-link"
+                    :href="create()"
+                    data-test="new-task-template-link"
+                >
                     <Plus />
                     New template
                 </Link>
@@ -94,8 +169,57 @@ defineProps<{
                             <span class="hidden sm:inline">Edit</span>
                         </Link>
                     </Button>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        class="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        :aria-label="`Delete ${taskTemplate.name}`"
+                        data-test="delete-task-template-button"
+                        @click="askToDelete(taskTemplate, $event)"
+                    >
+                        <Trash2 />
+                        <span class="hidden sm:inline">Delete</span>
+                    </Button>
                 </div>
             </li>
         </ul>
+
+        <Dialog :open="deleteDialogOpen" @update:open="setDeleteDialogOpen">
+            <DialogContent
+                v-if="templateToDelete"
+                @close-auto-focus="moveFocusAfterDeleting"
+            >
+                <DialogHeader class="space-y-3 wrap-anywhere">
+                    <DialogTitle class="px-4 leading-snug sm:pl-0">
+                        Delete {{ templateToDelete.name }}?
+                    </DialogTitle>
+                    <DialogDescription data-test="delete-description">
+                        This will permanently delete the
+                        {{ templateToDelete.name }} template. This can't be
+                        undone.
+                    </DialogDescription>
+                </DialogHeader>
+
+                <DialogFooter class="gap-2">
+                    <DialogClose as-child>
+                        <Button
+                            variant="secondary"
+                            :disabled="deleteForm.processing"
+                        >
+                            Cancel
+                        </Button>
+                    </DialogClose>
+                    <!-- Off while the dialog fades out, so a late click can't delete. -->
+                    <Button
+                        variant="destructive"
+                        :disabled="deleteForm.processing || !deleteDialogOpen"
+                        data-test="confirm-delete-button"
+                        @click="deleteTemplate"
+                    >
+                        Delete
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     </div>
 </template>
