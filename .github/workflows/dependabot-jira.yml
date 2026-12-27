@@ -27,7 +27,7 @@ permissions:
 env:
   # The setup command (deploy/bootstrap.sh) sets this and JIRA_SITE_URL to the new app's,
   # with `npm run brand`.
-  JIRA_PROJECT: LL
+  JIRA_PROJECT: TT
   # The Dependency Update type's Updates field.
   JIRA_UPDATES_FIELD: customfield_10156
   # Where people open work items in a browser, for the link in the run's summary. The
