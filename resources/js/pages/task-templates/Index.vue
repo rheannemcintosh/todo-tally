@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ListTodo, Plus } from '@lucide/vue';
+import { ListTodo, Pencil, Plus } from '@lucide/vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
-import { create, index } from '@/routes/task-templates';
+import { create, edit, index } from '@/routes/task-templates';
 import type { TaskTemplate } from '@/types';
 
 defineOptions({
@@ -82,6 +82,18 @@ defineProps<{
                     >
                         {{ taskTemplate.description }}
                     </p>
+                </div>
+                <div class="-my-1 -mr-2 flex shrink-0">
+                    <Button variant="ghost" size="sm" as-child>
+                        <Link
+                            :href="edit(taskTemplate.id)"
+                            :aria-label="`Edit ${taskTemplate.name}`"
+                            data-test="edit-task-template-link"
+                        >
+                            <Pencil />
+                            <span class="hidden sm:inline">Edit</span>
+                        </Link>
+                    </Button>
                 </div>
             </li>
         </ul>

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTaskTemplateRequest;
+use App\Http\Requests\UpdateTaskTemplateRequest;
+use App\Models\TaskTemplate;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,6 +41,29 @@ class TaskTemplateController extends Controller
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Task template created.')]);
+
+        return to_route('task-templates.index');
+    }
+
+    /**
+     * Show the form with the task template's current name and description.
+     */
+    public function edit(TaskTemplate $taskTemplate): Response
+    {
+        return Inertia::render('task-templates/Edit', [
+            'taskTemplate' => $taskTemplate->only(['id', 'name', 'description']),
+        ]);
+    }
+
+    public function update(UpdateTaskTemplateRequest $request, TaskTemplate $taskTemplate): RedirectResponse
+    {
+        try {
+            $taskTemplate->update($request->taskTemplateAttributes());
+        } catch (UniqueConstraintViolationException) {
+            throw $request->nameTakenException();
+        }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Task template updated.')]);
 
         return to_route('task-templates.index');
     }
