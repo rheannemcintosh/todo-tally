@@ -18,4 +18,13 @@ class TaskTemplatePolicy
             ? Response::allow()
             : Response::denyAsNotFound();
     }
+
+    /**
+     * Only the user who owns a task template can delete it, on the same terms
+     * as changing it.
+     */
+    public function delete(User $user, TaskTemplate $taskTemplate): Response
+    {
+        return $this->update($user, $taskTemplate);
+    }
 }
