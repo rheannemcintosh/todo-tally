@@ -26,6 +26,7 @@ Every task, all accounted for.
 - [Overview](#overview)
     - [The Problem](#the-problem)
     - [The Idea](#the-idea)
+    - [What Comes Next](#what-comes-next)
 - [Features](#features)
     - [Save the Tasks You Repeat](#save-the-tasks-you-repeat)
     - [See Them in One List](#see-them-in-one-list)
@@ -45,13 +46,21 @@ Every task, all accounted for.
 
 ### The Problem
 
-Many everyday tasks and habits are the same from one day to the next. Writing them out each time is slow, and it makes them easy to forget. At the end of the day, it can also be hard to say what you got done.
+Most of what fills a day happens again and again: brushing your teeth in the morning and the evening, making each meal, emptying the dishwasher. People who like to track all of it end up copying the same tasks into a new list every day.
+
+No two days are quite the same, either. A day in the office or away from home needs a different version of the same routine, so the list has to be corrected by hand. Anything that isn't daily relies on remembering when it was last done. Other apps can repeat a task, but they don't fit the list to the kind of day you're having. [The full problem statement](product/problem-statement.md) sets this out in detail.
+
+Todo Tally is built first for [the Thorough Tracker](product/personas.md#persona-1--the-thorough-tracker), who tracks everything they do in a day, and later for [the Household Helper](product/personas.md#persona-2--the-household-helper), who shares their home and does some of its regular tasks.
 
 ### The Idea
 
-Todo Tally is for planning what you do each day and ticking it off. The tasks and habits you repeat are saved as templates, so you write each one out once and use it again.
+The [vision](product/vision.md) is a day you can set up in moments, with a list that already knows what you usually do and fits the kind of day you're having. Each task you repeat is written once, as a template. A few questions about the day, such as whether you're at home, then decide which templates go on your list.
 
-Today the app covers the templates. Daily lists, and ticking tasks off, are planned but not built yet.
+Today the app covers the templates. Daily lists, questions about the day and ticking tasks off are planned but not built yet.
+
+### What Comes Next
+
+The [product strategy](product/strategy.md) sets the order of work. Next is a daily list filled from your templates, in the order you usually do things, and then the questions that fit it to your day. The [idea tree](product/capabilities.md) shows everything the product could do, and is also drawn as [a diagram](product/capability_tree.svg).
 
 ## Features
 
