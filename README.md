@@ -126,6 +126,8 @@ flowchart TB
 
 The app runs any new database migrations as it starts. It scales to zero when nobody is using it, and its data is kept in a serverless [Azure SQL](https://azure.microsoft.com/products/azure-sql/database) database.
 
+The live app is private. Visitors have to sign in with Microsoft before they reach it, and only one account is let in. To try Todo Tally yourself, run it on your own machine with the steps below.
+
 ## Getting Started
 
 The app runs in [Docker](https://www.docker.com/) through [Laravel Sail](https://laravel.com/docs/13.x/sail), which provides [PHP](https://www.php.net/), [Node.js](https://nodejs.org/), [Composer](https://getcomposer.org/) and [SQL Server](https://www.microsoft.com/sql-server).
@@ -144,7 +146,7 @@ The app runs in [Docker](https://www.docker.com/) through [Laravel Sail](https:/
     cd todo-tally
     ```
 
-2. Copy the environment file. It works as it is, but `DB_PASSWORD` becomes the database password, so change it if you share your machine:
+2. Copy the environment file. It works as it is, but `DB_PASSWORD` becomes the database password, so change it if you share your machine. SQL Server won't start with a weak one, so use at least eight characters, mixing capital letters, small letters and numbers:
 
     ```bash
     cp .env.example .env
@@ -213,4 +215,4 @@ Check the frontend's formatting, code style and types:
 
 ## License
 
-Copyright © 2026 Rheanne McIntosh. All rights reserved. This repository is public to view, but no licence is granted to use, copy, modify or distribute the code.
+Copyright © 2026–2027 Rheanne McIntosh. All rights reserved. This repository is public to view, but no licence is granted to use, copy, modify or distribute the code.
