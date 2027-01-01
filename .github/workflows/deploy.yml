@@ -3,7 +3,8 @@ name: deploy
 # Starts by itself when a change is merged to main, and can be started by hand
 # from the Actions tab. A merge only deploys when the repository has opted in with
 # the DEPLOY_ON_MERGE variable, which the OIDC setup script sets (see the
-# Deployment section of the README). A manual run always runs.
+# Deployment section of the README of the template, rheannemcintosh/laravel-launchpad).
+# A manual run always runs.
 #
 # A run builds and pushes the image, then updates the app. Updating the app needs the
 # Azure sign-in that the OIDC setup script sets up, which comes after the first image

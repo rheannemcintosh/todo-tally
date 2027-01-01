@@ -12,8 +12,9 @@ name: dependabot-jira
 #
 # Workflows that Dependabot starts can only read Dependabot secrets, not Actions
 # secrets, so the Jira sign-in lives under Settings, Secrets and variables,
-# Dependabot (see the Dependabot section of the README). Until they are set, a run
-# finishes green with a notice instead of failing every Dependabot pull request.
+# Dependabot (see "Dependabot in Jira" in the README of the template,
+# rheannemcintosh/laravel-launchpad). Until they are set, a run finishes green with a
+# notice instead of failing every Dependabot pull request.
 on:
   pull_request:
     types:

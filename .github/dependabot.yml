@@ -33,7 +33,7 @@ updates:
       # vite-plus needs the vite alias in package.json on the exact version of
       # @voidzero-dev/vite-plus-core it depends on, and Dependabot can only change one
       # of the two, which fails the build. Update both by hand instead (see "Updating
-      # Vite+" in the README).
+      # Vite+" in the README of the template, rheannemcintosh/laravel-launchpad).
       - dependency-name: "vite-plus"
       - dependency-name: "vite"
     groups:

@@ -666,6 +666,6 @@ if (icon) {
 if (name !== undefined || tagline !== undefined) {
     console.log(
         '\nThe name and tagline are read when the app runs, so they need no rebuild. The deployed app takes both\n' +
-            'from .env.example when deploy/azure-provision.sh runs (see the README).',
+            'from .env.example when deploy/azure-provision.sh runs (see the README of rheannemcintosh/laravel-launchpad).',
     );
 }
