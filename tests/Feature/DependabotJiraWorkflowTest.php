@@ -58,3 +58,64 @@ test('the link to a new work item opens the Jira site, not the address the API c
         ->and($summary)->toContain('[ACME-7](https://acme.atlassian.net/browse/ACME-7)')
         ->and($calls)->toContain("{$gateway}/rest/api/3/issue");
 })->skip(fn () => (new ExecutableFinder)->find('jq') === null, 'jq is not installed');
+
+/*
+ * Runs the step that labels a pull request with its epic, with a stand-in for gh that
+ * lists the given labels and records every other call, one argument to a line.
+ */
+function runEpicLabelStep(string $existingLabels): string
+{
+    $workflow = Yaml::parse(File::get(base_path('.github/workflows/dependabot-jira.yml')));
+    $step = collect($workflow['jobs']['jira']['steps'])->firstWhere('name', 'Label the pull request with its epic');
+    $directory = sys_get_temp_dir().'/dependabot-jira-'.uniqid();
+    File::ensureDirectoryExists("{$directory}/bin");
+
+    File::put("{$directory}/bin/gh", <<<'BASH'
+        #!/bin/bash
+        if [ "$1 $2" = "label list" ]; then
+          echo "$FAKE_LABELS"
+        else
+          printf '%s\n' "$@" >> "$FAKE_LOG"
+        fi
+        BASH);
+    chmod("{$directory}/bin/gh", 0755);
+
+    $result = Process::path($directory)
+        ->env([
+            'GITHUB_REPOSITORY' => 'acme/acme-tracker',
+            'PR_NUMBER' => '1',
+            'EPIC_KEY' => 'ACME-17',
+            'EPIC_SUMMARY' => 'Dependabot Updates for 2027',
+            'FAKE_LABELS' => $existingLabels,
+            'FAKE_LOG' => "{$directory}/log",
+            'PATH' => "{$directory}/bin:".getenv('PATH'),
+        ])
+        ->run([(new ExecutableFinder)->find('bash'), '-e', '-c', $step['run']]);
+
+    $calls = File::exists("{$directory}/log") ? File::get("{$directory}/log") : '';
+    File::deleteDirectory($directory);
+
+    expect($result->successful())->toBeTrue($result->errorOutput().$result->output());
+
+    return $calls;
+}
+
+test('a new year\'s epic label is created grey and described with the epic\'s key', function () {
+    $calls = runEpicLabelStep('ACME-1 | Set Up Acme Tracker');
+
+    expect($calls)
+        ->toContain("label\ncreate\nACME-17 | Dependabot Updates for 2027\n")
+        ->toContain("--color\n97999F\n")
+        ->toContain("--description\nEpic ACME-17\n")
+        ->toContain("--add-label\nACME-17 | Dependabot Updates for 2027\n");
+});
+
+test('an epic label that already exists is added to the pull request without being changed', function () {
+    $calls = runEpicLabelStep('ACME-17 | Dependabot Updates for 2027');
+
+    expect($calls)
+        ->not->toContain("label\ncreate\n")
+        ->not->toContain('--color')
+        ->not->toContain('--description')
+        ->toContain("--add-label\nACME-17 | Dependabot Updates for 2027\n");
+});

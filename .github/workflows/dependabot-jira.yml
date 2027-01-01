@@ -229,9 +229,10 @@ jobs:
         run: |
           label="$EPIC_KEY | $EPIC_SUMMARY"
 
-          # The first pull request of a new year needs its epic's label creating.
+          # The first pull request of a new year needs its epic's label creating. Every
+          # yearly Dependabot epic is dark grey in Jira, which is 97999F on a label.
           if ! gh label list --repo "$GITHUB_REPOSITORY" --search "$EPIC_KEY" --json name --jq '.[].name' | grep -qxF "$label"; then
-            gh label create "$label" --repo "$GITHUB_REPOSITORY"
+            gh label create "$label" --repo "$GITHUB_REPOSITORY" --color 97999F --description "Epic $EPIC_KEY"
           fi
 
           gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --add-label "$label"
