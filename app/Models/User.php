@@ -56,4 +56,12 @@ class User extends Authenticatable implements PasskeyUser
     {
         return $this->hasMany(TaskTemplate::class);
     }
+
+    /**
+     * @return HasMany<DailyList, $this>
+     */
+    public function dailyLists(): HasMany
+    {
+        return $this->hasMany(DailyList::class);
+    }
 }
