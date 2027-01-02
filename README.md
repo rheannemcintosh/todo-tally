@@ -29,8 +29,9 @@ Every task, all accounted for.
     - [What Comes Next](#what-comes-next)
 - [Features](#features)
     - [Save the Tasks You Repeat](#save-the-tasks-you-repeat)
-    - [See Them in One List](#see-them-in-one-list)
-    - [Change or Delete Them](#change-or-delete-them)
+    - [Start a List for Your Day](#start-a-list-for-your-day)
+    - [Fit the List to the Day](#fit-the-list-to-the-day)
+    - [Tick Things Off](#tick-things-off)
     - [Keep It to Yourself](#keep-it-to-yourself)
 - [How It Works](#how-it-works)
     - [Architecture](#architecture)
@@ -56,11 +57,11 @@ Todo Tally is built first for [the Thorough Tracker](product/personas.md#persona
 
 The [vision](product/vision.md) is a day you can set up in moments, with a list that already knows what you usually do and fits the kind of day you're having. Each task you repeat is written once, as a template. A few questions about the day, such as whether you're at home, then decide which templates go on your list.
 
-Today the app covers the templates. Daily lists, questions about the day and ticking tasks off are planned but not built yet.
+Today the app covers the templates, a list for each day and ticking tasks off. Questions about the day are planned but not built yet, so for now you fit the list to your day by adding and removing tasks.
 
 ### What Comes Next
 
-The [product strategy](product/strategy.md) sets the order of work. Next is a daily list filled from your templates, in the order you usually do things, and then the questions that fit it to your day. The [idea tree](product/capabilities.md) shows everything the product could do, and is also drawn as [a diagram](product/capability_tree.svg).
+The [product strategy](product/strategy.md) sets the order of work. Next is putting the daily list in the order you usually do things, with a time of day for each task, and then the questions that fit it to your day. The [idea tree](product/capabilities.md) shows everything the product could do, and is also drawn as [a diagram](product/capability_tree.svg).
 
 ## Features
 
@@ -70,18 +71,26 @@ Create a task template for anything you do often, such as "Water the plants". Ea
 
 No two of your templates can have the same name, so you don't end up with the same task twice. Capital letters make no difference, but emoji do: "Plants" and "Plants 🌱" can both exist.
 
-### See Them in One List
+The Task Templates page lists them all in alphabetical order. You can edit one when the way you do the task changes, or delete one you no longer need. Lists you already have stay as they were.
 
-The Task Templates page lists all your templates in alphabetical order, with their descriptions.
+### Start a List for Your Day
 
-### Change or Delete Them
+Start a list for a date, and every template marked **Add to every day** is already on it.
 
-- **Edit** a template's name and description when the way you do the task changes.
-- **Delete** a template you no longer need. The app asks you to confirm first, because it can't be undone.
+A day doesn't always end at midnight. Your list stays open until you start the next one, so anything you do in the early hours before going to bed still counts for the day before. Daily Lists always opens the newest list, and you can go back to earlier ones.
+
+### Fit the List to the Day
+
+- **Add** a task by searching your templates. You can add the same one twice, for something you do more than once that day.
+- **Remove** a task that doesn't apply today. Its template and your other lists stay the same.
+
+### Tick Things Off
+
+Tick each task as you do it, and untick it if you change your mind. The top of the list shows how far you've got, such as "12 of 41 done". You can still tick things off on an earlier list if you forgot to.
 
 ### Keep It to Yourself
 
-Everyone has their own account and only sees and changes their own templates. You can protect your account with two-factor sign-in or a passkey.
+Everyone has their own account and only sees and changes their own templates and lists. You can protect your account with two-factor sign-in or a passkey.
 
 ## How It Works
 
@@ -94,21 +103,23 @@ flowchart TB
     subgraph Laravel["Laravel app"]
         Auth["Fortify<br/>accounts and sign-in"]
         Controllers["Controllers<br/>validation and policies"]
-        Model["Task template model"]
+        Models["Models<br/>task templates, daily lists<br/>and tasks"]
     end
 
-    DB[("SQL Server<br/>users and<br/>task templates")]
+    DB[("SQL Server<br/>users, task templates,<br/>daily lists and tasks")]
 
     Pages <-->|Inertia| Auth
     Pages <-->|Inertia| Controllers
-    Controllers <--> Model
+    Controllers <--> Models
     Auth <--> DB
-    Model <--> DB
+    Models <--> DB
 ```
 
 Todo Tally is a single [Laravel](https://laravel.com/) app. Its pages are [Vue](https://vuejs.org/) components, and [Inertia.js](https://inertiajs.com/) passes data between them and Laravel's controllers, so there is no separate API. [Laravel Fortify](https://laravel.com/docs/13.x/fortify) handles accounts and sign-in.
 
-Controllers check each request, and policies make sure a template belongs to the user before it is changed or deleted. Anyone else gets a "not found" page, so they can't tell it exists. Templates are kept in a [SQL Server](https://www.microsoft.com/sql-server) table, which also makes sure a user never has two with the same name.
+Controllers check each request, and policies make sure a template, list or task belongs to the user before it is opened, changed or deleted. Anyone else gets a "not found" page, so they can't tell it exists. Everything is kept in [SQL Server](https://www.microsoft.com/sql-server), which also makes sure a user never has two templates with the same name or two lists for the same date.
+
+A daily list holds its date, and each task belongs to one list. The time a task was ticked off is saved too, but never decides which day it counts for. Tasks copy their template's name and description, so past lists don't change when a template is edited or deleted.
 
 ### From Merge to Production
 
@@ -178,7 +189,7 @@ The app runs in [Docker](https://www.docker.com/) through [Laravel Sail](https:/
     ./vendor/bin/sail npm run dev
     ```
 
-The app is at `http://localhost:8000`. Register an account, open **Task Templates** and create your first template.
+The app is at `http://localhost:8000`. Register an account, open **Task Templates** and create your first template. Then open **Daily Lists** and start a list for today.
 
 To stop the app, run `./vendor/bin/sail down`. Your data is kept for next time.
 
