@@ -4,6 +4,7 @@ import { ListTodo, Pencil, Plus, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import { toast } from 'vue-sonner';
 import Heading from '@/components/Heading.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -150,7 +151,18 @@ function moveFocusAfterDeleting(event: Event): void {
                 class="flex items-start gap-4 rounded-lg border px-4 py-3"
             >
                 <div class="min-w-0 flex-1 space-y-1 wrap-anywhere">
-                    <p class="font-medium">{{ taskTemplate.name }}</p>
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <p class="min-w-0 font-medium">
+                            {{ taskTemplate.name }}
+                        </p>
+                        <Badge
+                            v-if="taskTemplate.is_every_day"
+                            variant="secondary"
+                            data-test="every-day-badge"
+                        >
+                            Every day
+                        </Badge>
+                    </div>
                     <p
                         v-if="taskTemplate.description"
                         class="text-muted-foreground text-sm whitespace-pre-line"

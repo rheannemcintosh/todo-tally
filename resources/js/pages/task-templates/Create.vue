@@ -24,6 +24,7 @@ defineOptions({
 
 const name = ref('');
 const description = ref('');
+const isEveryDay = ref(false);
 </script>
 
 <template>
@@ -45,6 +46,7 @@ const description = ref('');
             <TaskTemplateFormFields
                 v-model:name="name"
                 v-model:description="description"
+                v-model:is-every-day="isEveryDay"
                 :errors="errors"
             />
 

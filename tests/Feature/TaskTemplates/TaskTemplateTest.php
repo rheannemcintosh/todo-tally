@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 test('the task templates table has only the expected columns', function () {
     expect(Schema::getColumnListing('task_templates'))
-        ->toEqualCanonicalizing(['id', 'user_id', 'name', 'description', 'created_at', 'updated_at']);
+        ->toEqualCanonicalizing(['id', 'user_id', 'name', 'description', 'is_every_day', 'created_at', 'updated_at']);
 });
 
 test('a task template is saved and read back with its name and description', function () {
@@ -121,4 +121,15 @@ test('the factory makes valid task templates', function () {
             ->and(mb_strlen($taskTemplate->name))->toBeLessThanOrEqual(100)
             ->and(mb_strlen($taskTemplate->description))->toBeLessThanOrEqual(255);
     });
+});
+
+test('a task template is not every day until it is marked as such', function () {
+    $taskTemplate = TaskTemplate::factory()->create();
+
+    expect($taskTemplate->is_every_day)->toBeFalse()
+        ->and($taskTemplate->fresh()->is_every_day)->toBeFalse();
+
+    $taskTemplate->update(['is_every_day' => true]);
+
+    expect($taskTemplate->fresh()->is_every_day)->toBeTrue();
 });
