@@ -32,6 +32,7 @@ const props = defineProps<{
 
 const name = ref(props.taskTemplate.name);
 const description = ref(props.taskTemplate.description ?? '');
+const isEveryDay = ref(props.taskTemplate.is_every_day);
 </script>
 
 <template>
@@ -56,6 +57,7 @@ const description = ref(props.taskTemplate.description ?? '');
             <TaskTemplateFormFields
                 v-model:name="name"
                 v-model:description="description"
+                v-model:is-every-day="isEveryDay"
                 :errors="errors"
             />
 

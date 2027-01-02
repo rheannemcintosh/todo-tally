@@ -2,9 +2,10 @@
 
 use App\Models\TaskTemplate;
 use App\Models\User;
+use Illuminate\Support\Facades\File;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('the page lists the name and full description of each task template and nothing else', function () {
+test('the page lists the name, full description and every day mark of each task template and nothing else', function () {
     $user = User::factory()->create();
     $longest = TaskTemplate::factory()->for($user)->create([
         'name' => str_repeat('n', 100),
@@ -13,6 +14,7 @@ test('the page lists the name and full description of each task template and not
     $plants = TaskTemplate::factory()->for($user)->create([
         'name' => 'Water the plants',
         'description' => "Kitchen\nLiving room",
+        'is_every_day' => true,
     ]);
 
     // An exact match, so anything extra, such as the owner's id, fails.
@@ -22,9 +24,15 @@ test('the page lists the name and full description of each task template and not
         ->assertInertia(fn (Assert $page) => $page
             ->component('task-templates/Index')
             ->where('taskTemplates', [
-                ['id' => $longest->id, 'name' => str_repeat('n', 100), 'description' => str_repeat('d', 255)],
-                ['id' => $plants->id, 'name' => 'Water the plants', 'description' => "Kitchen\nLiving room"],
+                ['id' => $longest->id, 'name' => str_repeat('n', 100), 'description' => str_repeat('d', 255), 'is_every_day' => false],
+                ['id' => $plants->id, 'name' => 'Water the plants', 'description' => "Kitchen\nLiving room", 'is_every_day' => true],
             ]));
+});
+
+test('every day templates are marked with words, not only a colour or icon', function () {
+    // The page is drawn in the browser, so this reads the words from its source.
+    expect(File::get(resource_path('js/pages/task-templates/Index.vue')))
+        ->toMatch('/<Badge\s+v-if="taskTemplate\.is_every_day"[^>]*>\s*Every day\s*<\/Badge>/');
 });
 
 test('task templates are in alphabetical order, whatever their capital letters', function () {

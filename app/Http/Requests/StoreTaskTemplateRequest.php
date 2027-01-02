@@ -19,6 +19,7 @@ class StoreTaskTemplateRequest extends FormRequest
         return [
             'name' => ['required', 'string', new FitsColumn(100), $this->uniqueForUser()],
             'description' => ['nullable', 'string', new FitsColumn(255)],
+            'is_every_day' => ['nullable', 'boolean'],
         ];
     }
 
@@ -30,19 +31,22 @@ class StoreTaskTemplateRequest extends FormRequest
         return [
             'name.required' => __('Please enter a name.'),
             'name.unique' => __('You already have a template with that name.'),
+            'is_every_day.boolean' => __('Please tick or untick "Add to every day".'),
         ];
     }
 
     /**
-     * The task template to store, with no description when it is left empty.
+     * The task template to store, with no description when it is left empty. An
+     * unticked checkbox isn't sent at all, so a missing one means not every day.
      *
-     * @return array{name: string, description: string|null}
+     * @return array{name: string, description: string|null, is_every_day: bool}
      */
     public function taskTemplateAttributes(): array
     {
         return [
             'name' => $this->string('name')->toString(),
             'description' => $this->filled('description') ? $this->string('description')->toString() : null,
+            'is_every_day' => $this->boolean('is_every_day'),
         ];
     }
 
