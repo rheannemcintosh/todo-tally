@@ -4,9 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreDailyListRequest;
 use App\Models\DailyList;
+use App\Models\Task;
+use App\Models\TaskTemplate;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -42,13 +45,26 @@ class DailyListController extends Controller
         ]);
     }
 
+    /**
+     * Start a list with a task from each of the user's every day templates. They
+     * are saved together, so a list is never left with only some of them.
+     */
     public function store(StoreDailyListRequest $request): RedirectResponse
     {
         $date = $request->string('date')->toString();
 
         // The unique index decides, so two requests at once can't both succeed.
         try {
-            $dailyList = $request->user()->dailyLists()->create(['date' => $date]);
+            $dailyList = DB::transaction(function () use ($request, $date): DailyList {
+                $dailyList = $request->user()->dailyLists()->create(['date' => $date]);
+
+                $request->user()->taskTemplates()
+                    ->where('is_every_day', true)
+                    ->get()
+                    ->each(fn (TaskTemplate $taskTemplate): Task => $dailyList->addTaskFrom($taskTemplate));
+
+                return $dailyList;
+            });
         } catch (UniqueConstraintViolationException) {
             throw $request->dateTakenException(
                 $request->user()->dailyLists()->where('date', $date)->firstOrFail(),

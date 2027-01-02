@@ -68,6 +68,31 @@ test('a task template can be saved without a description', function (array $inpu
     'not sent' => [[]],
 ]);
 
+test('a new task template is every day only when that is ticked', function (array $input, bool $isEveryDay) {
+    $this->actingAs(User::factory()->create())
+        ->post(route('task-templates.store'), [...VALID_TASK_TEMPLATE, ...$input])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('task-templates.index'));
+
+    expect(TaskTemplate::sole()->is_every_day)->toBe($isEveryDay);
+})->with([
+    'ticked' => [['is_every_day' => '1'], true],
+    // An unticked checkbox isn't sent at all.
+    'unticked' => [[], false],
+]);
+
+test('an every day choice that is not a yes or no is refused instead of failing', function (mixed $value) {
+    $this->actingAs(User::factory()->create())
+        ->post(route('task-templates.store'), [...VALID_TASK_TEMPLATE, 'is_every_day' => $value])
+        ->assertSessionHasErrors(['is_every_day' => 'Please tick or untick "Add to every day".']);
+
+    expect(TaskTemplate::count())->toBe(0);
+})->with([
+    'a word' => 'sometimes',
+    'another number' => '2',
+    'an array' => [['1']],
+]);
+
 test('a task template needs a name', function (string $name) {
     $this->actingAs(User::factory()->create())
         ->post(route('task-templates.store'), [...VALID_TASK_TEMPLATE, 'name' => $name])

@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import InputError from '@/components/InputError.vue';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-// The name and description fields shared by the create and edit task template
-// forms. The parent wraps them in its own form. The server checks the lengths,
-// so nothing typed or pasted is cut short without saying so.
+// The fields shared by the create and edit task template forms. The parent wraps
+// them in its own form. The server checks the lengths, so nothing typed or
+// pasted is cut short without saying so.
 defineProps<{
     errors: Partial<Record<string, string>>;
 }>();
 
 const name = defineModel<string>('name', { default: '' });
 const description = defineModel<string>('description', { default: '' });
+const isEveryDay = defineModel<boolean>('isEveryDay', { default: false });
 </script>
 
 <template>
@@ -47,5 +49,32 @@ const description = defineModel<string>('description', { default: '' });
             "
         />
         <InputError id="description-error" :message="errors.description" />
+    </div>
+
+    <div class="grid gap-2">
+        <div class="flex items-start gap-3">
+            <Checkbox
+                id="is_every_day"
+                v-model="isEveryDay"
+                name="is_every_day"
+                value="1"
+                :aria-invalid="errors.is_every_day ? true : undefined"
+                :aria-describedby="
+                    errors.is_every_day
+                        ? 'is_every_day-hint is_every_day-error'
+                        : 'is_every_day-hint'
+                "
+            />
+            <div class="grid gap-1.5">
+                <Label for="is_every_day" class="leading-4">
+                    Add to every day
+                </Label>
+                <p id="is_every_day-hint" class="text-muted-foreground text-sm">
+                    Applies from the next list you start. Lists you already have
+                    stay as they are.
+                </p>
+            </div>
+        </div>
+        <InputError id="is_every_day-error" :message="errors.is_every_day" />
     </div>
 </template>
