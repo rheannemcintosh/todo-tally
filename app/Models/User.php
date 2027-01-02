@@ -64,4 +64,13 @@ class User extends Authenticatable implements PasskeyUser
     {
         return $this->hasMany(DailyList::class);
     }
+
+    /**
+     * The list the user is on, which is the one with the latest date. It stays
+     * the same after midnight until they start the next one.
+     */
+    public function currentDailyList(): ?DailyList
+    {
+        return $this->dailyLists()->orderByDesc('date')->first();
+    }
 }
