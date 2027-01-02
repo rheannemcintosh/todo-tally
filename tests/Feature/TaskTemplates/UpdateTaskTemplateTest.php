@@ -26,7 +26,7 @@ test('guests are sent to the login page and cannot change a task template', func
     expect($taskTemplate->fresh()->name)->toBe('Water the plants');
 });
 
-test('the edit form is given the current name and description and nothing else', function () {
+test('the edit form is given the template as it is now and nothing else', function () {
     $user = User::factory()->create();
     $taskTemplate = plantsTemplate($user);
 
@@ -40,6 +40,7 @@ test('the edit form is given the current name and description and nothing else',
                 'id' => $taskTemplate->id,
                 'name' => 'Water the plants',
                 'description' => 'Kitchen and living room',
+                'is_every_day' => false,
             ]));
 });
 
@@ -57,8 +58,8 @@ test('a user can change a task template and is taken back to the task templates 
     $this->get(route('task-templates.index'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('taskTemplates', [
-                ['id' => $other->id, 'name' => 'Do the washing', 'description' => null],
-                ['id' => $taskTemplate->id, 'name' => 'Feed the cat', 'description' => 'Twice a day'],
+                ['id' => $other->id, 'name' => 'Do the washing', 'description' => null, 'is_every_day' => false],
+                ['id' => $taskTemplate->id, 'name' => 'Feed the cat', 'description' => 'Twice a day', 'is_every_day' => false],
             ]));
 });
 
@@ -74,6 +75,30 @@ test('clearing the description leaves the task template without one', function (
 })->with([
     'empty' => '',
     'only spaces' => '   ',
+]);
+
+test('a template can be marked as every day, and unticking it clears that', function (array $input) {
+    $user = User::factory()->create();
+    $taskTemplate = plantsTemplate($user);
+
+    $this->actingAs($user)
+        ->put(route('task-templates.update', $taskTemplate), ['name' => 'Water the plants', 'is_every_day' => '1'])
+        ->assertSessionHasNoErrors();
+
+    expect($taskTemplate->fresh()->is_every_day)->toBeTrue();
+
+    $this->get(route('task-templates.edit', $taskTemplate))
+        ->assertInertia(fn (Assert $page) => $page->where('taskTemplate.is_every_day', true));
+
+    $this->put(route('task-templates.update', $taskTemplate), ['name' => 'Water the plants', ...$input])
+        ->assertSessionHasNoErrors();
+
+    expect($taskTemplate->fresh()->is_every_day)->toBeFalse();
+})->with([
+    // What the browser does with an unticked checkbox.
+    'not sent' => [[]],
+    'sent as no' => [['is_every_day' => '0']],
+    'sent empty' => [['is_every_day' => '']],
 ]);
 
 test('a task template can keep its own name, or change only its capital letters', function (string $name) {
@@ -159,6 +184,7 @@ test('the same checks and messages apply as when creating, and the template stay
     'no name' => [['name' => ''], ['name' => 'Please enter a name.']],
     'name too long' => [['name' => str_repeat('n', 101)], ['name' => 'The name cannot be longer than 100 characters.']],
     'description too long' => [['description' => str_repeat('d', 256)], ['description' => 'The description cannot be longer than 255 characters.']],
+    'every day is not a yes or no' => [['is_every_day' => 'sometimes'], ['is_every_day' => 'Please tick or untick "Add to every day".']],
 ]);
 
 test('another user\'s task template is not found and stays as it was', function (array $input) {

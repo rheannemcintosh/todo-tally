@@ -23,7 +23,7 @@ class TaskTemplateController extends Controller
             'taskTemplates' => $request->user()->taskTemplates()
                 ->orderBy('name')
                 ->orderBy('id')
-                ->get(['id', 'name', 'description']),
+                ->get(['id', 'name', 'description', 'is_every_day']),
         ]);
     }
 
@@ -46,12 +46,12 @@ class TaskTemplateController extends Controller
     }
 
     /**
-     * Show the form with the task template's current name and description.
+     * Show the form with the task template as it is now.
      */
     public function edit(TaskTemplate $taskTemplate): Response
     {
         return Inertia::render('task-templates/Edit', [
-            'taskTemplate' => $taskTemplate->only(['id', 'name', 'description']),
+            'taskTemplate' => $taskTemplate->only(['id', 'name', 'description', 'is_every_day']),
         ]);
     }
 
