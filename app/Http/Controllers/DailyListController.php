@@ -77,8 +77,8 @@ class DailyListController extends Controller
     }
 
     /**
-     * Show a list with its tasks, and the lists on either side of it. Days
-     * without a list are skipped.
+     * Show a list with its tasks, the templates more can be added from, and the
+     * lists on either side of it. Days without a list are skipped.
      */
     public function show(Request $request, DailyList $dailyList): Response
     {
@@ -87,7 +87,8 @@ class DailyListController extends Controller
 
         return Inertia::render('daily-lists/Show', [
             'dailyList' => $dailyList->only(['id']) + ['date' => $date],
-            'tasks' => $dailyList->tasks()->alphabetical()->get(['id', 'name', 'description']),
+            'tasks' => $dailyList->tasks()->alphabetical()->get(['id', 'task_template_id', 'name', 'description']),
+            'taskTemplates' => $request->user()->taskTemplates()->orderBy('name')->orderBy('id')->get(['id', 'name']),
             'previousId' => $dailyLists->clone()->where('date', '<', $date)->orderByDesc('date')->value('id'),
             'nextId' => $dailyLists->clone()->where('date', '>', $date)->orderBy('date')->value('id'),
             'currentId' => $request->user()->currentDailyList()?->id,

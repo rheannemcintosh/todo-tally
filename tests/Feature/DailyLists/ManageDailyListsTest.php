@@ -163,8 +163,8 @@ test('a list is shown with its date and its tasks in alphabetical order, and not
             ->component('daily-lists/Show')
             ->where('dailyList', ['id' => $dailyList->id, 'date' => '2027-01-02'])
             ->where('tasks', [
-                ['id' => $teeth->id, 'name' => 'brush teeth', 'description' => 'Two minutes'],
-                ['id' => $washing->id, 'name' => 'Do the washing', 'description' => null],
+                ['id' => $teeth->id, 'task_template_id' => null, 'name' => 'brush teeth', 'description' => 'Two minutes'],
+                ['id' => $washing->id, 'task_template_id' => null, 'name' => 'Do the washing', 'description' => null],
             ]));
 });
 

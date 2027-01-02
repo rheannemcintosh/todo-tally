@@ -2,12 +2,13 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { ChevronLeft, ChevronRight, Plus } from '@lucide/vue';
 import { computed } from 'vue';
+import AddTaskDialog from '@/components/AddTaskDialog.vue';
 import DailyListTasks from '@/components/DailyListTasks.vue';
 import DeleteDailyListDialog from '@/components/DeleteDailyListDialog.vue';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/dates';
 import { create, index, show } from '@/routes/daily-lists';
-import type { DailyList, Task } from '@/types';
+import type { DailyList, Task, TaskTemplate } from '@/types';
 
 defineOptions({
     layout: {
@@ -24,6 +25,8 @@ const props = defineProps<{
     dailyList: DailyList;
     // The tasks on the list, in alphabetical order.
     tasks: Task[];
+    // The user's templates to add tasks from, in alphabetical order.
+    taskTemplates: Pick<TaskTemplate, 'id' | 'name'>[];
     // The lists on either side of this one, or null at either end.
     previousId: number | null;
     nextId: number | null;
@@ -87,6 +90,16 @@ const heading = computed(() => formatDate(props.dailyList.date));
                 </Link>
             </Button>
         </nav>
+
+        <div class="flex justify-end">
+            <!-- Keyed, so moving to another list never leaves the dialog open. -->
+            <AddTaskDialog
+                :key="dailyList.id"
+                :daily-list="dailyList"
+                :tasks="tasks"
+                :task-templates="taskTemplates"
+            />
+        </div>
 
         <DailyListTasks :tasks="tasks" />
 

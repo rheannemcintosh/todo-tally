@@ -4,9 +4,11 @@ export type DailyList = {
     date: string;
 };
 
-// A task on a daily list, with its description or null when it has none.
+// A task on a daily list, with its description or null when it has none. The
+// template it was copied from is null once that is deleted.
 export type Task = {
     id: number;
+    task_template_id: number | null;
     name: string;
     description: string | null;
 };

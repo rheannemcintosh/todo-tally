@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\DailyListController;
+use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskTemplateController;
 use Illuminate\Support\Facades\Route;
 
 // Anything else in the address is not found, as SQL Server fails when asked to
 // look for an id that is not a number or is too big.
 Route::pattern('dailyList', '[0-9]{1,18}');
+Route::pattern('task', '[0-9]{1,18}');
 Route::pattern('taskTemplate', '[0-9]{1,18}');
 
 Route::inertia('/', 'Welcome')->name('home');
@@ -23,6 +25,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('daily-lists/{dailyList}', [DailyListController::class, 'destroy'])
         ->middleware('can:delete,dailyList')
         ->name('daily-lists.destroy');
+
+    Route::post('daily-lists/{dailyList}/tasks', [TaskController::class, 'store'])
+        ->middleware('can:update,dailyList')
+        ->name('daily-lists.tasks.store');
+    Route::delete('tasks/{task}', [TaskController::class, 'destroy'])
+        ->middleware('can:delete,task')
+        ->name('tasks.destroy');
 
     Route::get('task-templates', [TaskTemplateController::class, 'index'])->name('task-templates.index');
     Route::get('task-templates/create', [TaskTemplateController::class, 'create'])->name('task-templates.create');
