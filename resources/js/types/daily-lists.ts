@@ -11,4 +11,5 @@ export type Task = {
     task_template_id: number | null;
     name: string;
     description: string | null;
+    is_done: boolean;
 };

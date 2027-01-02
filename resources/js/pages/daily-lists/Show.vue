@@ -35,6 +35,9 @@ const props = defineProps<{
 }>();
 
 const heading = computed(() => formatDate(props.dailyList.date));
+const doneCount = computed(
+    () => props.tasks.filter(({ is_done }) => is_done).length,
+);
 </script>
 
 <template>
@@ -42,12 +45,21 @@ const heading = computed(() => formatDate(props.dailyList.date));
 
     <div class="mx-auto w-full max-w-3xl space-y-6 p-4">
         <div class="flex flex-wrap items-start justify-between gap-4">
-            <h1
-                class="text-xl font-semibold tracking-tight"
-                data-test="daily-list-heading"
-            >
-                {{ heading }}
-            </h1>
+            <div class="space-y-0.5">
+                <h1
+                    class="text-xl font-semibold tracking-tight"
+                    data-test="daily-list-heading"
+                >
+                    {{ heading }}
+                </h1>
+                <p
+                    v-if="tasks.length"
+                    class="text-muted-foreground text-sm"
+                    data-test="done-count"
+                >
+                    {{ doneCount }} of {{ tasks.length }} done
+                </p>
+            </div>
             <Button as-child>
                 <Link :href="create()" data-test="start-daily-list-link">
                     <Plus />

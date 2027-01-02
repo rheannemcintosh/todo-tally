@@ -152,7 +152,7 @@ test('the form is given the taken dates from yesterday onwards', function () {
 test('a list is shown with its date and its tasks in alphabetical order, and nothing else', function () {
     $user = User::factory()->create();
     $dailyList = dailyListOn($user, '2027-01-02');
-    $washing = Task::factory()->for($dailyList)->create(['name' => 'Do the washing', 'description' => null]);
+    $washing = Task::factory()->for($dailyList)->completed()->create(['name' => 'Do the washing', 'description' => null]);
     $teeth = Task::factory()->for($dailyList)->create(['name' => 'brush teeth', 'description' => 'Two minutes']);
     Task::factory()->for(dailyListOn($user, '2027-01-01'))->create();
 
@@ -163,8 +163,8 @@ test('a list is shown with its date and its tasks in alphabetical order, and not
             ->component('daily-lists/Show')
             ->where('dailyList', ['id' => $dailyList->id, 'date' => '2027-01-02'])
             ->where('tasks', [
-                ['id' => $teeth->id, 'task_template_id' => null, 'name' => 'brush teeth', 'description' => 'Two minutes'],
-                ['id' => $washing->id, 'task_template_id' => null, 'name' => 'Do the washing', 'description' => null],
+                ['id' => $teeth->id, 'task_template_id' => null, 'name' => 'brush teeth', 'description' => 'Two minutes', 'is_done' => false],
+                ['id' => $washing->id, 'task_template_id' => null, 'name' => 'Do the washing', 'description' => null, 'is_done' => true],
             ]));
 });
 

@@ -87,7 +87,12 @@ class DailyListController extends Controller
 
         return Inertia::render('daily-lists/Show', [
             'dailyList' => $dailyList->only(['id']) + ['date' => $date],
-            'tasks' => $dailyList->tasks()->alphabetical()->get(['id', 'task_template_id', 'name', 'description']),
+            'tasks' => $dailyList->tasks()->alphabetical()
+                ->get(['id', 'task_template_id', 'name', 'description', 'completed_at'])
+                ->map(fn (Task $task): array => [
+                    ...$task->only(['id', 'task_template_id', 'name', 'description']),
+                    'is_done' => $task->completed_at !== null,
+                ]),
             'taskTemplates' => $request->user()->taskTemplates()->orderBy('name')->orderBy('id')->get(['id', 'name']),
             'previousId' => $dailyLists->clone()->where('date', '<', $date)->orderByDesc('date')->value('id'),
             'nextId' => $dailyLists->clone()->where('date', '>', $date)->orderBy('date')->value('id'),

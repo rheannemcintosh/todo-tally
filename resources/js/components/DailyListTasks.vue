@@ -3,6 +3,7 @@ import { router } from '@inertiajs/vue3';
 import { X } from '@lucide/vue';
 import { nextTick, ref } from 'vue';
 import { toast } from 'vue-sonner';
+import TaskCheckbox from '@/components/TaskCheckbox.vue';
 import { Button } from '@/components/ui/button';
 import { destroy } from '@/routes/tasks';
 import type { Task } from '@/types';
@@ -92,23 +93,15 @@ async function moveFocusAfterRemoving(neighbours: Task[]): Promise<void> {
         <li
             v-for="task in tasks"
             :key="task.id"
-            class="flex items-start gap-4 rounded-lg border px-4 py-3"
+            class="flex items-start rounded-lg border"
         >
-            <div class="min-w-0 flex-1 space-y-1 wrap-anywhere">
-                <p class="font-medium">{{ task.name }}</p>
-                <p
-                    v-if="task.description"
-                    class="text-muted-foreground text-sm whitespace-pre-line"
-                >
-                    {{ task.description }}
-                </p>
-            </div>
+            <TaskCheckbox :task="task" />
             <!-- Holding Enter would remove one task after another. -->
             <Button
                 :id="`remove-task-${task.id}`"
                 variant="ghost"
                 size="sm"
-                class="text-muted-foreground -my-1 -mr-2 shrink-0"
+                class="text-muted-foreground mt-2 mr-2 shrink-0"
                 :aria-label="`Remove ${task.name}`"
                 data-test="remove-task-button"
                 @click="removeTask(task, $event)"

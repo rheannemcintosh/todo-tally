@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DailyListController;
+use App\Http\Controllers\TaskCompletionController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskTemplateController;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +33,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('tasks/{task}', [TaskController::class, 'destroy'])
         ->middleware('can:delete,task')
         ->name('tasks.destroy');
+    Route::put('tasks/{task}/completion', [TaskCompletionController::class, 'update'])
+        ->middleware('can:update,task')
+        ->name('tasks.completion.update');
 
     Route::get('task-templates', [TaskTemplateController::class, 'index'])->name('task-templates.index');
     Route::get('task-templates/create', [TaskTemplateController::class, 'create'])->name('task-templates.create');
